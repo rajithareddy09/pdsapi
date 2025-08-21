@@ -9,3 +9,7 @@ export { default as repostsSeed } from './reposts'
 export { default as usersBulkSeed } from './users-bulk'
 export { default as usersSeed } from './users'
 export { default as verificationsSeed } from './verifications'
+
+// Production seeding
+export { ProductionSeeder, defaultProductionSeedConfig } from './production-seed'
+export type { ProductionSeedConfig } from './production-seed'
