@@ -52,7 +52,7 @@ const run = async () => {
     console.log('\n📋 Created accounts:')
     console.log(`   Admin: ${config.adminHandle} (${config.adminEmail})`)
     console.log(`   Password: ${config.adminPassword}`)
-    
+
     if (config.sampleUsers) {
       console.log('\n👥 Sample users:')
       config.sampleUsers.forEach(user => {

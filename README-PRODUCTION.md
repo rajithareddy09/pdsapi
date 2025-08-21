@@ -50,7 +50,7 @@ Copy `env.example` to `.env` and configure the following variables:
 # Database Configuration
 DB_PASSWORD=your_secure_database_password
 
-# Redis Configuration  
+# Redis Configuration
 REDIS_PASSWORD=your_secure_redis_password
 
 # Service Hostnames

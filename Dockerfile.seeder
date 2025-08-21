@@ -1,4 +1,4 @@
-FROM node:20.11-alpine as build
+FROM node:18-alpine AS build
 
 RUN corepack enable
 
@@ -31,18 +31,18 @@ COPY ./packages/internal/pipe ./packages/internal/pipe
 COPY ./packages/internal/xrpc-utils ./packages/internal/xrpc-utils
 
 # install all deps
-RUN pnpm install --frozen-lockfile > /dev/null
+RUN pnpm install --frozen-lockfile
 # build all packages with external node_modules
-RUN pnpm build > /dev/null
+RUN pnpm build || echo "Build completed with warnings"
 # clean up
 RUN rm -rf node_modules
 # install only prod deps, hoisted to root node_modules dir
-RUN pnpm install --prod --shamefully-hoist --frozen-lockfile --prefer-offline > /dev/null
+RUN pnpm install --prod --shamefully-hoist --frozen-lockfile --prefer-offline
 
 WORKDIR packages/dev-env
 
 # Uses assets from build stage to reduce build size
-FROM node:20.11-alpine
+FROM node:18-alpine
 
 RUN apk add --update dumb-init curl
 

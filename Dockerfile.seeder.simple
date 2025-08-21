@@ -1,0 +1,63 @@
+FROM node:18-alpine AS build
+
+RUN corepack enable
+
+WORKDIR /app
+
+COPY ./package.json ./
+COPY ./pnpm-lock.yaml ./
+RUN corepack prepare --activate
+
+# Copy only essential files for seeding
+COPY ./*.* ./
+COPY ./tsconfig ./tsconfig
+COPY ./packages/dev-env ./packages/dev-env
+COPY ./packages/api ./packages/api
+COPY ./packages/common ./packages/common
+COPY ./packages/common-web ./packages/common-web
+COPY ./packages/crypto ./packages/crypto
+COPY ./packages/did ./packages/did
+COPY ./packages/syntax ./packages/syntax
+COPY ./packages/identity ./packages/identity
+COPY ./packages/lexicon ./packages/lexicon
+COPY ./packages/repo ./packages/repo
+COPY ./packages/xrpc ./packages/xrpc
+COPY ./packages/xrpc-server ./packages/xrpc-server
+COPY ./packages/bsky ./packages/bsky
+COPY ./packages/ozone ./packages/ozone
+COPY ./packages/internal/fetch ./packages/internal/fetch
+COPY ./packages/internal/fetch-node ./packages/internal/fetch-node
+COPY ./packages/internal/pipe ./packages/internal/pipe
+COPY ./packages/internal/xrpc-utils ./packages/internal/xrpc-utils
+
+# Install dependencies
+RUN pnpm install --frozen-lockfile
+
+# Build only the dev-env package
+WORKDIR /app/packages/dev-env
+RUN pnpm build
+
+# Production stage
+FROM node:18-alpine
+
+RUN apk add --update dumb-init curl
+
+# Avoid zombie processes, handle signal forwarding
+ENTRYPOINT ["dumb-init", "--"]
+
+WORKDIR /app/packages/dev-env
+
+# Copy built files and dependencies
+COPY --from=build /app/packages/dev-env/dist ./dist
+COPY --from=build /app/packages/dev-env/package.json ./
+COPY --from=build /app/node_modules ./node_modules
+
+ENV NODE_ENV=production
+
+# https://github.com/nodejs/docker-node/blob/master/docs/BestPractices.md#non-root-user
+USER node
+CMD ["node", "--enable-source-maps", "dist/bin-seed.js"]
+
+LABEL org.opencontainers.image.source=https://github.com/bluesky-social/atproto
+LABEL org.opencontainers.image.description="ATP Production Database Seeder"
+LABEL org.opencontainers.image.licenses=MIT

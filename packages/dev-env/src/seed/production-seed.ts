@@ -227,7 +227,7 @@ export class ProductionSeeder {
       const post = posts[i]
       const randomUser = users[Math.floor(Math.random() * users.length)]
       const userDid = this.seedClient.dids[randomUser]
-      
+
       if (userDid && post) {
         await this.seedClient.like(userDid, post.ref)
       }
@@ -238,7 +238,7 @@ export class ProductionSeeder {
       const post = posts[i]
       const randomUser = users[Math.floor(Math.random() * users.length)]
       const userDid = this.seedClient.dids[randomUser]
-      
+
       if (userDid && post) {
         await this.seedClient.repost(userDid, post.ref)
       }
@@ -249,7 +249,7 @@ export class ProductionSeeder {
       const post = posts[i]
       const randomUser = users[Math.floor(Math.random() * users.length)]
       const userDid = this.seedClient.dids[randomUser]
-      
+
       if (userDid && post) {
         await this.seedClient.reply(
           userDid,
@@ -299,11 +299,11 @@ export class ProductionSeeder {
 
     // Create some sample labels
     const sampleLabels = ['verified', 'featured', 'trending']
-    
+
     for (let i = 0; i < Math.min(5, posts.length); i++) {
       const post = posts[i]
       const label = sampleLabels[Math.floor(Math.random() * sampleLabels.length)]
-      
+
       await this.network.bsky.db.db
         .insertInto('label')
         .values({
